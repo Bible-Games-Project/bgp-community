@@ -1,0 +1,32 @@
+name: Discord daily post
+
+# Every night after the last reel of the day goes out (23:00 UTC): the Bible question
+# of the day and the announcement of each game's reel in the Bible Games Project Discord
+# (tools/discord/daily.ts). Needs the repository secrets DISCORD_BOT_TOKEN and
+# UPLOAD_POST_BGP_API_KEY. Unrelated to the deploys.
+on:
+  schedule:
+    - cron: "30 23 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-daily
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Post
+        run: bun tools/discord/daily.ts
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          UPLOAD_POST_BGP_API_KEY: ${{ secrets.UPLOAD_POST_BGP_API_KEY }}
