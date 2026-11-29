@@ -4,7 +4,7 @@
 // that has none from the bot yet (or updates the bot's text when it changed).
 //
 //   bun tools/discord/setup.ts
-import { api, GUILD, GAMES, STEAM } from "./discord";
+import { api, GUILD, GAMES, STEAM, steamLink } from "./discord";
 
 const TEXT = 0, VOICE = 2, CATEGORY = 4, NEWS = 5, FORUM = 15;
 const SEND = 1n << 11n, VIEW = 1n << 10n, REACT = 1n << 6n, THREAD_SEND = 1n << 38n;
@@ -110,6 +110,7 @@ const role = async (name: string, color: number, hoist: boolean) =>
   roles.find((r) => r.name === name) ?? (await api("POST", `/guilds/${GUILD}/roles`, { name, color, hoist, mentionable: true }));
 await role("Team", 0xffc93c, true);
 await role("Tester", 0x4fc3f7, true);
+await role("Bible Scholar", 0xf1c40f, true); // given each Sunday by daily.ts to the week's best answerers
 
 // 6. The texts, pinned (only where the bot has not posted yet).
 const me: { id: string } = await api("GET", "/users/@me");
@@ -125,25 +126,25 @@ async function post(ch: Ch, content: string, pin = true) {
   console.log("posted in", ch.name);
 }
 
-const gameLine = (g: (typeof GAMES)[number]) =>
-  `${g.emoji} **${g.name}**: ${g.links.length ? g.links.map(([where, url]) => (url ? `[${where}](<${url}>)` : where)).join(" · ") : g.where}`;
+const gameLine = (g: (typeof GAMES)[number], campaign: string) =>
+  `${g.emoji} **${g.name}**: ${g.links.length ? g.links.map(([where, url]) => (url ? `[${where}](<${steamLink(url, campaign)}>)` : where)).join(" · ") : g.where}`;
 const out = GAMES.filter((g) => !g.wishlist), soon = GAMES.filter((g) => g.wishlist);
-const gamesText = `**Play now**
-${out.map(gameLine).join("\n")}
+const gamesText = (campaign: string) => `**Play now**
+${out.map((g) => gameLine(g, campaign)).join("\n")}
 
 **Coming soon: add them to your Steam wishlist**
-${soon.map(gameLine).join("\n")}`;
+${soon.map((g) => gameLine(g, campaign)).join("\n")}`;
 
 await post(welcome, `# Welcome to Bible Games Project! 👋
 We make video games about the stories of the Bible, so more people can discover them in a fun way.
 
-${gamesText}
+${gamesText("welcome")}
 
 **Start here**
 1. Read the <#${rules.id}>.
 2. Say hello in <#${intro.id}>.
 3. Play one of our games and tell us what you think in <#${feedback.id}>.
-4. Answer today's question in <#${question.id}>.
+4. Answer today's question in <#${question.id}>: the best answerers of each week become **Bible Scholar**.
 
 News about our games goes to <#${news.id}>.`);
 
@@ -158,13 +159,13 @@ await post(rules, `# Rules
 The team may remove messages or members that break these rules. Thank you for making this a good place! 🙏`);
 
 await post(ourGames, `# Our games 🎮
-${gamesText}
+${gamesText("our-games")}
 
 Played one? Tell us what you liked, what was hard and what broke in <#${feedback.id}>. Every message is read by the team. Demos and test builds will be posted here too: ask for the **Tester** role in <#${general.id}> to try them first.`);
 
 await post(news, `# Hello, world! 📣
 The Bible Games Project community is open. Here you'll find news about our games, new releases and the videos we publish every day.
 
-Wishlist **Exodus Survivors** on Steam: ${STEAM}`, false);
+Wishlist **Exodus Survivors** on Steam: ${steamLink(STEAM, "announcements")}`, false);
 
 console.log("done");

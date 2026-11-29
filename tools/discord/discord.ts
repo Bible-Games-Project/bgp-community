@@ -16,6 +16,20 @@ export const GAMES: { name: string; emoji: string; where: string; links: [string
   { name: "Exodus Survivors", emoji: "🏜️", where: "Steam", links: [["Steam", STEAM]], wishlist: true, profile: "Brand_2_BibleFun" },
 ];
 
+// Steam links posted on Discord carry utm_source=discord and a campaign (the place
+// in Discord), so Steamworks' UTM traffic report shows the visits and wishlists
+// that come from the server.
+export function steamLink(url: string, campaign: string): string {
+  if (!url.includes("store.steampowered.com")) return url;
+  const u = new URL(url);
+  u.searchParams.set("utm_source", "discord");
+  u.searchParams.set("utm_campaign", campaign);
+  return u.toString();
+}
+
+// Snowflake ids carry their creation time.
+export const idTime = (id: string) => Number(BigInt(id) >> 22n) + 1420070400000;
+
 const TOKEN = process.env.DISCORD_BOT_TOKEN;
 if (!TOKEN) throw new Error("DISCORD_BOT_TOKEN is not set");
 
