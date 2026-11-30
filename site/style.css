@@ -2,8 +2,9 @@
 html, body { margin: 0; min-height: 100%; }
 body {
   font-family: system-ui, sans-serif;
-  color: #fff8e7;
-  background: radial-gradient(circle at 50% 20%, #f5a623 0%, #b5482a 35%, #2a1f5c 75%) fixed;
+  color: #fff;
+  /* The colors of the Bible Games Project icon: crimson pink to orange and amber. */
+  background: linear-gradient(120deg, #e6004c 0%, #fa003c 30%, #ff3300 55%, #ff7900 80%, #ffae1a 100%) fixed;
   display: grid;
   place-items: center;
   min-height: 100vh;
@@ -11,19 +12,19 @@ body {
   text-align: center;
 }
 main { max-width: 520px; }
-.logo { border-radius: 28px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); }
-h1 { font-size: 2.2rem; margin: 20px 0 8px; }
+.logo { border-radius: 50%; background: #fff; box-shadow: 0 8px 32px rgba(120, 0, 30, 0.35); }
+h1 { font-size: 2.2rem; margin: 20px 0 8px; text-shadow: 0 2px 12px rgba(120, 0, 30, 0.3); }
 .lead { font-size: 1.15rem; line-height: 1.5; margin: 0 0 28px; }
 .button {
   display: inline-block;
   padding: 14px 28px;
   border-radius: 999px;
-  background: #5865f2;
-  color: #fff;
+  background: #fff;
+  color: #e6004c;
   font-weight: 700;
   font-size: 1.1rem;
   text-decoration: none;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 16px rgba(120, 0, 30, 0.3);
 }
-.button:hover { background: #4752c4; }
+.button:hover { background: #fff3e6; }
 .features { list-style: none; padding: 0; margin: 32px 0 0; line-height: 2; font-size: 1.05rem; }
