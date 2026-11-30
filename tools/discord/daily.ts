@@ -1,4 +1,4 @@
-// The daily Discord post, run by .github/workflows/discord-daily.yml at 23:30 UTC
+// The daily Discord post, run by .github/workflows/discord-daily.yml at 23:41 UTC (backups at 01:23 and 03:07)
 // (after the last game's reel goes out at 23:00 UTC):
 // - #bible-question: answers yesterday's question (with everyone who reacted with
 //   the right letter and only that one) and posts today's, a multiple choice
@@ -93,7 +93,8 @@ for (const g of key ? GAMES.filter((x) => x.profile) : []) {
 }
 const todaysReels = (profile: string) =>
   (history.get(profile) ?? []).filter((h) => h.platform === "youtube" && Date.parse(h.upload_timestamp) > Date.now() - 26 * 3600e3);
-const cleanTitle = (t = "") => t.split("\n")[0].replace(/\s*(\|\s*)?(#\w+\s*)+$/u, "").replace(/\s*\|\s*$/, "").trim();
+// "Did you know …? 🌅 | Bible Story #Shorts" → "Did you know …? 🌅"
+const cleanTitle = (t = "") => t.split("\n")[0].replace(/\s*(\|\s*)?(#\w+\s*)+$/u, "").split(" | ")[0].trim();
 
 // ---- Bible books, to turn a reel's reference into a question.
 const OT = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings",
@@ -136,7 +137,7 @@ function reelQuestion(n: number) {
       const wrong = [pool[mix(n + 1) % pool.length]];
       const rest = pool.filter((x) => x !== wrong[0]);
       wrong.push(rest[mix(n + 2) % rest.length]);
-      const title = cleanTitle(v.post_title).split(" | ")[0];
+      const title = cleanTitle(v.post_title);
       return {
         options: arrange(n, b.book, wrong),
         text: `🎬 From today's **${g.name}** video: *${title}*\n**In which book of the Bible is this story?**`,

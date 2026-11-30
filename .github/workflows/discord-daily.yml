@@ -4,9 +4,14 @@ name: Discord daily post
 # of the day and the announcement of each game's reel in the Bible Games Project Discord
 # (tools/discord/daily.ts). Needs the repository secrets DISCORD_BOT_TOKEN and
 # UPLOAD_POST_BGP_API_KEY. Unrelated to the deploys.
+# GitHub can start scheduled runs hours late (the first night it ran at 04:25 UTC
+# instead of 23:30), so it is also scheduled later as a backup: daily.ts does
+# nothing new once the day's post is out.
 on:
   schedule:
-    - cron: "30 23 * * *"
+    - cron: "41 23 * * *"
+    - cron: "23 1 * * *"
+    - cron: "7 3 * * *"
   workflow_dispatch: {}
 
 permissions:
