@@ -104,7 +104,7 @@ for (const c of places) {
   for (const m of msgs.filter((m) => m.mentions?.some((x) => x.id === me.id))) {
     const u = `<@${m.author.id}>`;
     await react(c.id, m, "👀");
-    await reply(c.id, m, `Hi ${u}! 🤖 I'm the Bible Games bot. Our games are in ${link("our-games")} and today's Bible question is in ${link("bible-question")}. The team reads the server too, so they'll see your message.`, m.author.id);
+    await reply(c.id, m, `Hi ${u}! 👋 Our games are in ${link("our-games")} and today's Bible question is in ${link("bible-question")}. The team reads the server too, so they'll see your message.`, m.author.id);
     console.log("mention", c.name, m.author.id);
   }
 }
