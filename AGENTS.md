@@ -6,7 +6,7 @@ Community tools for Bible Games Project: the Discord server tools and a simple l
 
 - `site/`: the landing page (`index.html`, `style.css`). `bun run build` bundles it into `dist/`.
 - `tools/discord/`: the Discord server tools (moved from exodus-serpent-saga on 2026-11-29).
-- `.github/workflows/discord-daily.yml`: the nightly Discord post. `.github/workflows/discord-replies.yml`: the hourly automatic replies.
+- `.github/workflows/discord-daily.yml`: the nightly Discord post. `.github/workflows/discord-replies.yml`: the hourly automatic replies, plus `daily.ts --catch-up`, which does the nightly post if GitHub skipped it (only between 23:30 and 12:00 UTC; it skipped the night of 2026-11-30).
 
 ## Discord
 
