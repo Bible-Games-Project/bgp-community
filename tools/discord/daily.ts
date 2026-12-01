@@ -15,12 +15,19 @@
 // Running it twice the same day does nothing new.
 //
 //   bun tools/discord/daily.ts [--dry] [--dry --force]   (--force: show a new question even if today's is out)
+//   bun tools/discord/daily.ts --catch-up   (run every hour by discord-replies.yml: does the night's post
+//   if GitHub skipped or delayed the nightly run; only between 23:30 and 12:00 UTC, so never before the day's reels)
 import fs from "node:fs";
 import path from "node:path";
 import { api, GAMES, GUILD, steamLink } from "./discord";
 
 const DRY = process.argv.includes("--dry");
 const FORCE = DRY && process.argv.includes("--force");
+if (process.argv.includes("--catch-up")) {
+  const now = new Date();
+  const min = now.getUTCHours() * 60 + now.getUTCMinutes();
+  if (min < 23 * 60 + 30 && min >= 12 * 60) { console.log("catch-up: not between 23:30 and 12:00 UTC"); process.exit(0); }
+}
 const QTITLE = "# 📖 Question"; // also matches the first, hand-posted "# 📖 Question of the day"
 const WTITLE = "# 🏆 Weekly leaderboard";
 const SCHOLAR = "Bible Scholar";
