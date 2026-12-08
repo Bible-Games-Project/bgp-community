@@ -1,7 +1,7 @@
 // Small automatic replies, so nobody who writes is left without an answer. No AI:
 // fixed texts, varied, run every hour by .github/workflows/discord-replies.yml.
 // - #general, someone joins: 👋 and a welcome that points to the first channels.
-// - #introduce-yourself: 👋 and a welcome.
+// - #introduce-yourself: 👋 and a welcome (the channel is hidden for now, see setup.ts).
 // - #feedback, a new post: a thank-you in the post.
 // - #prayer-requests: only a 🙏 reaction (a bot doesn't promise to pray).
 // - Anyone who mentions the bot anywhere: where to find the games and the question.
@@ -48,9 +48,9 @@ if (general) {
     const u = `<@${m.author.id}>`;
     await react(general.id, m, "👋");
     await reply(general.id, m, pick([
-      `Welcome to Bible Games Project, ${u}! 👋 Start in ${link("welcome")}, then tell us a bit about you in ${link("introduce-yourself")}.`,
+      `Welcome to Bible Games Project, ${u}! 👋 Start in ${link("welcome")}, then tell us a bit about you right here.`,
       `Hi ${u}, so glad you're here! 🙌 Today's Bible question is waiting in ${link("bible-question")}: just react to answer.`,
-      `Welcome, ${u}! 🎉 Our games are in ${link("our-games")}, and you can say hello in ${link("introduce-yourself")}.`,
+      `Welcome, ${u}! 🎉 Our games are in ${link("our-games")}, and you can tell us a bit about you right here.`,
     ], m.id), m.author.id);
     console.log("welcomed", m.author.id);
   }

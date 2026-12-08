@@ -28,11 +28,15 @@ async function ensure(name: string, type: number, extra: Record<string, unknown>
   return c!;
 }
 
+// The team (Founder and Team roles) sees the hidden #team channel too.
+const rolesAtStart: { name: string; id: string }[] = await api("GET", `/guilds/${GUILD}/roles`);
+const staff = rolesAtStart.filter((r) => r.name === "Founder" || r.name === "Team").map((r) => ({ id: r.id, type: 0, allow: String(VIEW | SEND) }));
+
 // 1. Community features need a rules channel, an updates channel for Discord's
 // notices, a verified-email requirement and the media filter.
 const start = await ensure("📌 START HERE", CATEGORY, { position: 0 }, ["Canales de texto"]);
 const rules = await ensure("rules", TEXT, { parent_id: start.id, position: 1, topic: "How we treat each other here.", permission_overwrites: readOnly(everyone) });
-const team = await ensure("team", TEXT, { parent_id: start.id, position: 9, topic: "Team only: Discord notices and moderation.", permission_overwrites: hidden(everyone) });
+const team = await ensure("team", TEXT, { parent_id: start.id, position: 9, topic: "Team only: Discord notices and moderation.", permission_overwrites: [...hidden(everyone), ...staff] });
 await api("PATCH", `/guilds/${GUILD}`, {
   verification_level: 1, explicit_content_filter: 2, default_message_notifications: 1,
   features: ["COMMUNITY"], rules_channel_id: rules.id, public_updates_channel_id: team.id,
@@ -41,37 +45,39 @@ await api("PATCH", `/guilds/${GUILD}`, {
 });
 console.log("community on");
 
-// 2. Channels.
+// 2. Channels. Few on purpose while the community is small (owner's choice, 2026-12-08):
+// two sections and eight channels; empty channels make a server look dead. The rest
+// wait, hidden with their messages, in "🗄️ LATER" (reopen them at around 30-50 members).
 const welcome = await ensure("welcome", TEXT, { parent_id: start.id, position: 0, topic: "Start here: who we are and what to do first.", permission_overwrites: readOnly(everyone) });
 let news: Ch;
 try { news = await ensure("announcements", NEWS, { parent_id: start.id, position: 2, topic: "New games, updates and videos.", permission_overwrites: readOnly(everyone) }); }
 catch { news = await ensure("announcements", TEXT, { parent_id: start.id, position: 2, topic: "New games, updates and videos.", permission_overwrites: readOnly(everyone) }); }
+const ourGames = await ensure("our-games", TEXT, { parent_id: start.id, position: 3, topic: "All our games and where to get them.", permission_overwrites: readOnly(everyone) }, ["play-the-demos"]);
 
-const games = await ensure("🎮 GAMES", CATEGORY, { position: 1 });
-await ensure("games-chat", TEXT, { parent_id: games.id, position: 0, topic: "Talk about any of our games: tips, favourite moments, questions." }, ["exodus-survivors"]);
-const ourGames = await ensure("our-games", TEXT, { parent_id: games.id, position: 1, topic: "All our games and where to get them.", permission_overwrites: readOnly(everyone) }, ["play-the-demos"]);
+const community = await ensure("💬 COMMUNITY", CATEGORY, { position: 1 });
+const general = await ensure("general", TEXT, { parent_id: community.id, position: 0, topic: "Say hi, tell us who you are, and chat about anything: the Bible, our games, your day (family-friendly)." });
+const question = await ensure("bible-question", TEXT, { parent_id: community.id, position: 1, topic: "A new Bible question every day. Answer in the thread, no spoilers in the channel!",
+  permission_overwrites: [{ id: everyone, type: 0, deny: String(SEND), allow: String(REACT | THREAD_SEND) }] });
+await ensure("games-chat", TEXT, { parent_id: community.id, position: 2, topic: "Talk about any of our games: tips, favourite moments, questions." }, ["exodus-survivors"]);
 let feedback: Ch;
 const feedbackTopic = "Played one of our games? Tell us what you liked, what was hard and what broke. One post per idea or bug.";
 try {
   feedback = await ensure("feedback", FORUM, {
-    parent_id: games.id, position: 2, topic: feedbackTopic,
+    parent_id: community.id, position: 3, topic: feedbackTopic,
     available_tags: [{ name: "Bug", emoji_name: "🐞" }, { name: "Idea", emoji_name: "💡" }, { name: "Loved it", emoji_name: "❤️" }, { name: "Too hard", emoji_name: "😵" }],
   });
-} catch { feedback = await ensure("feedback", TEXT, { parent_id: games.id, position: 2, topic: feedbackTopic }); }
+} catch { feedback = await ensure("feedback", TEXT, { parent_id: community.id, position: 3, topic: feedbackTopic }); }
 
-const bible = await ensure("📖 BIBLE", CATEGORY, { position: 2 });
-const question = await ensure("bible-question", TEXT, { parent_id: bible.id, position: 0, topic: "A new Bible question every day. Answer in the thread, no spoilers in the channel!",
-  permission_overwrites: [{ id: everyone, type: 0, deny: String(SEND), allow: String(REACT | THREAD_SEND) }] });
-const talk = await ensure("bible-talk", TEXT, { parent_id: bible.id, position: 1, topic: "Questions and thoughts about the Bible. Everyone is welcome, with grace." });
-const prayer = await ensure("prayer-requests", TEXT, { parent_id: bible.id, position: 2, topic: "Share what you'd like prayer for, and pray for others. Be kind." });
-
-const community = await ensure("💬 COMMUNITY", CATEGORY, { position: 3 });
-const general = await ensure("general", TEXT, { parent_id: community.id, position: 0, topic: "Say hi and chat about anything (family-friendly)." });
-const intro = await ensure("introduce-yourself", TEXT, { parent_id: community.id, position: 1, topic: "Who are you, where are you from, and what's your favourite Bible story?" });
-// The server is English only (owner's choice).
-for (const c of channels.filter((c) => c.name === "español")) await api("DELETE", `/channels/${c.id}`);
-const voiceCat = await ensure("🔊 VOICE", CATEGORY, { position: 4 }, ["Canales de voz"]);
-await ensure("Hangout", VOICE, { parent_id: voiceCat.id }, ["General"]);
+const later = await ensure("🗄️ LATER", CATEGORY, { position: 9, permission_overwrites: hidden(everyone) });
+await ensure("bible-talk", TEXT, { parent_id: later.id, position: 0, topic: "Questions and thoughts about the Bible. Everyone is welcome, with grace.", permission_overwrites: hidden(everyone) });
+await ensure("prayer-requests", TEXT, { parent_id: later.id, position: 1, topic: "Share what you'd like prayer for, and pray for others. Be kind.", permission_overwrites: hidden(everyone) });
+await ensure("introduce-yourself", TEXT, { parent_id: later.id, position: 2, topic: "Who are you, where are you from, and what's your favourite Bible story?", permission_overwrites: hidden(everyone) });
+await ensure("Hangout", VOICE, { parent_id: later.id, position: 3, permission_overwrites: hidden(everyone) }, ["General"]);
+// Sections emptied by the move, and the server is English only (owner's choice).
+for (const c of channels.filter((c) => c.name === "español" || (c.type === CATEGORY && ["🎮 GAMES", "📖 BIBLE", "🔊 VOICE", "Canales de voz"].includes(c.name) && !channels.some((x) => x.parent_id === c.id)))) {
+  await api("DELETE", `/channels/${c.id}`);
+  console.log("deleted", c.name);
+}
 
 await api("PATCH", `/guilds/${GUILD}`, { system_channel_id: general.id, system_channel_flags: 0 });
 
@@ -83,7 +89,7 @@ await api("PATCH", `/guilds/${GUILD}/welcome-screen`, {
     { channel_id: welcome.id, description: "Start here", emoji_name: "👋" },
     { channel_id: ourGames.id, description: "Our games", emoji_name: "🎮" },
     { channel_id: question.id, description: "Today's Bible question", emoji_name: "📖" },
-    { channel_id: intro.id, description: "Say hello", emoji_name: "🙋" },
+    { channel_id: general.id, description: "Say hello", emoji_name: "🙋" },
   ],
 });
 console.log("welcome screen");
@@ -143,7 +149,7 @@ ${gamesText("welcome")}
 
 **Start here**
 1. Read the <#${rules.id}>.
-2. Say hello in <#${intro.id}>.
+2. Say hello in <#${general.id}> and tell us a bit about you.
 3. Play one of our games and tell us what you think in <#${feedback.id}>.
 4. Answer today's question in <#${question.id}>: the best answerers of each week become **Bible Scholar**.
 
