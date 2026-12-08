@@ -108,6 +108,7 @@ for (const r of auto) {
 const roles: { name: string; id: string }[] = await api("GET", `/guilds/${GUILD}/roles`);
 const role = async (name: string, color: number, hoist: boolean) =>
   roles.find((r) => r.name === name) ?? (await api("POST", `/guilds/${GUILD}/roles`, { name, color, hoist, mentionable: true }));
+await role("Founder", 0xe6004c, true); // Joan Sabé and his brother, the creators; above Team in the list
 await role("Team", 0xffc93c, true);
 await role("Tester", 0x4fc3f7, true);
 await role("Bible Scholar", 0xf1c40f, true); // given each Sunday by daily.ts to the week's best answerers
