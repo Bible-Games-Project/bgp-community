@@ -5,12 +5,14 @@
 // - #feedback, a new post: a thank-you in the post.
 // - #prayer-requests: only a 🙏 reaction (a bot doesn't promise to pray).
 // - Anyone who mentions the bot anywhere: where to find the games and the question.
+// - Someone gets a donor role (the website gives them): a thank-you in #general that
+//   doesn't name them (not everyone wants their donation public), found in the audit log.
 // The bot's own reaction marks a message as done, so nothing gets two replies. It
 // only looks at the last two days and never needs to read what people write
 // (the bot has no Message Content intent, and doesn't need it).
 //
 //   bun tools/discord/replies.ts [--dry]
-import { api, GUILD, idTime } from "./discord";
+import { api, GUILD, idTime, DONATE, DONOR_ROLES } from "./discord";
 
 const DRY = process.argv.includes("--dry");
 const RECENT = Date.now() - 48 * 3600e3;
@@ -106,6 +108,27 @@ for (const c of places) {
     await react(c.id, m, "👀");
     await reply(c.id, m, `Hi ${u}! 👋 Our games are in ${link("our-games")} and today's Bible question is in ${link("bible-question")}. The team reads the server too, so they'll see your message.`, m.author.id);
     console.log("mention", c.name, m.author.id);
+  }
+}
+// New donors: a donor role added in the audit log, after the last thank-you. A role the
+// same person already had earlier in the log (a renewal) isn't thanked again.
+if (general) {
+  type Entry = { id: string; target_id: string; changes?: { key: string; new_value?: { id: string; name: string }[] }[] };
+  const log: Entry[] = ((await api("GET", `/guilds/${GUILD}/audit-logs?action_type=25&limit=100`)) as { audit_log_entries: Entry[] }).audit_log_entries;
+  const added = (e: Entry) => (e.changes ?? []).filter((c) => c.key === "$add").flatMap((c) => c.new_value ?? []).map((r) => r.name).filter((n) => DONOR_ROLES.includes(n));
+  const thanks = ((await api("GET", `/channels/${general.id}/messages?limit=50`)) as Msg[]).filter((m) => m.author.id === me.id && m.content.startsWith("💛"));
+  const since = Math.max(RECENT, thanks[0] ? Date.parse(thanks[0].timestamp) : 0);
+  for (const e of [...log].reverse().filter((e) => idTime(e.id) > since)) {
+    for (const name of added(e)) {
+      if (log.some((x) => x.target_id === e.target_id && idTime(x.id) < idTime(e.id) && added(x).includes(name))) continue;
+      const text = pick([
+        `💛 Someone just became a **${name}**! Thank you so much: every donation helps us make more games about the Bible.`,
+        `💛 We have a new **${name}**! Thank you for helping us make more Bible games. It really means a lot to us.`,
+      ], e.id) + (DONATE ? ` Want to help too? <${DONATE}>` : "");
+      if (DRY) console.log(`--- thanks in general\n${text}`);
+      else await api("POST", `/channels/${general.id}/messages`, { content: text, allowed_mentions: { parse: [] } });
+      console.log("donor thanks", name);
+    }
   }
 }
 console.log("done");

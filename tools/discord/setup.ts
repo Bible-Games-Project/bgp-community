@@ -4,7 +4,7 @@
 // that has none from the bot yet (or updates the bot's text when it changed).
 //
 //   bun tools/discord/setup.ts
-import { api, GUILD, GAMES, STEAM, steamLink } from "./discord";
+import { api, GUILD, GAMES, STEAM, DONATE, steamLink } from "./discord";
 
 const TEXT = 0, VOICE = 2, CATEGORY = 4, NEWS = 5, FORUM = 15;
 const SEND = 1n << 11n, VIEW = 1n << 10n, REACT = 1n << 6n, THREAD_SEND = 1n << 38n;
@@ -136,6 +136,11 @@ async function post(ch: Ch, content: string, pin = true) {
 const gameLine = (g: (typeof GAMES)[number], campaign: string) =>
   `${g.emoji} **${g.name}**: ${g.links.length ? g.links.map(([where, url]) => (url ? `[${where}](<${steamLink(url, campaign)}>)` : where)).join(" · ") : g.where}`;
 const out = GAMES.filter((g) => !g.wishlist), soon = GAMES.filter((g) => g.wishlist);
+const support = DONATE ? `
+
+**Support us 💛**
+We're a small team making these games. If you'd like to help us make more, you can donate here: <${DONATE}>
+Donors get their own role on this server; the page shows what each level gives.` : "";
 const gamesText = (campaign: string) => `**Play now**
 ${out.map((g) => gameLine(g, campaign)).join("\n")}
 
@@ -153,7 +158,7 @@ ${gamesText("welcome")}
 3. Play one of our games and tell us what you think in <#${feedback.id}>.
 4. Answer today's question in <#${question.id}>: the best answerers of each week become **Bible Scholar**.
 
-News about our games goes to <#${news.id}>.`);
+News about our games goes to <#${news.id}>.${support}`);
 
 await post(rules, `# Rules
 1. **Be kind.** Disagreeing is fine; insults, harassment and hate are not.
@@ -168,7 +173,7 @@ The team may remove messages or members that break these rules. Thank you for ma
 await post(ourGames, `# Our games 🎮
 ${gamesText("our-games")}
 
-Played one? Tell us what you liked, what was hard and what broke in <#${feedback.id}>. Every message is read by the team. Demos and test builds will be posted here too: ask for the **Tester** role in <#${general.id}> to try them first.`);
+Played one? Tell us what you liked, what was hard and what broke in <#${feedback.id}>. Every message is read by the team. Demos and test builds will be posted here too: ask for the **Tester** role in <#${general.id}> to try them first.${support}`);
 
 await post(news, `# Hello, world! 📣
 The Bible Games Project community is open. Here you'll find news about our games, new releases and the videos we publish every day.

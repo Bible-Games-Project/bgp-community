@@ -11,7 +11,8 @@
 //   role moves to the week's best answerers.
 // - #announcements: the reel each game's channel published in the last day and
 //   that is not announced yet (Upload-Post history of every game's profile in
-//   GAMES, UPLOAD_POST_BGP_API_KEY).
+//   GAMES, UPLOAD_POST_BGP_API_KEY), as each game's `announce` says: "daily", or
+//   "sometimes" (only reels uploaded on a Wednesday or Saturday, UTC).
 // Running it twice the same day does nothing new.
 //
 //   bun tools/discord/daily.ts [--dry] [--dry --force]   (--force: show a new question even if today's is out)
@@ -265,10 +266,11 @@ Answer every day to climb the board. A new week starts now 💪`, best);
 {
   const ch = channel("announcements");
   const done = (await mine(ch)).map((m) => m.content).join("\n");
-  for (const g of GAMES.filter((x) => x.profile)) {
+  for (const g of GAMES.filter((x) => x.profile && x.announce)) {
     const all = history.get(g.profile!) ?? [];
     for (const v of todaysReels(g.profile!)) {
       if (done.includes(v.post_url!)) continue;
+      if (g.announce === "sometimes" && ![3, 6].includes(new Date(Date.parse(v.upload_timestamp)).getUTCDay())) continue;
       // The same reel on the other networks: uploaded within minutes of the YouTube one.
       const t = Date.parse(v.upload_timestamp);
       const other = (pl: string) => all.find((h) => h.platform === pl && Math.abs(Date.parse(h.upload_timestamp) - t) < 20 * 60e3)?.post_url;
