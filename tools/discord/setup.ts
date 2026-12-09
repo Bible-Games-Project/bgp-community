@@ -139,7 +139,7 @@ const out = GAMES.filter((g) => !g.wishlist), soon = GAMES.filter((g) => g.wishl
 const support = DONATE ? `
 
 **Support us 💛**
-We're a small team making these games. If you'd like to help us make more, you can donate here: <${DONATE}>
+We're two brothers making these games, together with the donors who support us. If you'd like to help us make more, you can donate here: <${DONATE}>
 Donors get their own role on this server; the page shows what each level gives.` : "";
 const gamesText = (campaign: string) => `**Play now**
 ${out.map((g) => gameLine(g, campaign)).join("\n")}
